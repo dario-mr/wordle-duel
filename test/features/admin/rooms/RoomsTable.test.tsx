@@ -100,6 +100,8 @@ describe('RoomsTable', () => {
     const onFilterApply = vi.fn();
     const props = {
       rooms: [room],
+      selectedRoomIds: [],
+      onSelectionChange: vi.fn(),
       sort: null,
       onSortChange: vi.fn(),
       filters: EMPTY_ADMIN_ROOMS_FILTERS,
@@ -119,5 +121,28 @@ describe('RoomsTable', () => {
 
     fireEvent.keyDown(input, { key: 'Enter' });
     expect(onFilterApply).toHaveBeenCalledWith({ ...props.filters, roomId: ' room-1 ' });
+  });
+
+  it('selects individual and all loaded rooms', () => {
+    const onSelectionChange = vi.fn();
+    render(
+      <RoomsTable
+        rooms={[room, { ...room, id: 'room-2' }]}
+        selectedRoomIds={[]}
+        onSelectionChange={onSelectionChange}
+        sort={null}
+        onSortChange={vi.fn()}
+        filters={EMPTY_ADMIN_ROOMS_FILTERS}
+        onFilterChange={vi.fn()}
+        onFilterApply={vi.fn()}
+        onOpenRoom={vi.fn()}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('checkbox', { name: 'roomId: room-1' }));
+    expect(onSelectionChange).toHaveBeenLastCalledWith(['room-1'], true);
+
+    fireEvent.click(screen.getByRole('checkbox', { name: 'roomId' }));
+    expect(onSelectionChange).toHaveBeenLastCalledWith(['room-1', 'room-2'], true);
   });
 });

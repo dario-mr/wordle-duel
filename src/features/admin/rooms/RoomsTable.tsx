@@ -29,6 +29,8 @@ type RoomsColumn =
 
 export function RoomsTable(props: {
   rooms: AdminRoomDto[];
+  selectedRoomIds: string[];
+  onSelectionChange: (roomIds: string[], selected: boolean) => void;
   sort: AdminRoomsSort;
   onSortChange: (field: AdminRoomsSortField) => void;
   filters: AdminRoomsFilters;
@@ -38,9 +40,77 @@ export function RoomsTable(props: {
 }) {
   const { t } = useTranslation();
   const [columnSizing, setColumnSizing] = useState<Record<string, number>>({});
+  const selectedRoomIds = useMemo(() => new Set(props.selectedRoomIds), [props.selectedRoomIds]);
   const columns = useMemo(
     () =>
       columnHelper.columns([
+        columnHelper.display({
+          id: 'selection',
+          header: () => {
+            const allSelected =
+              props.rooms.length > 0 && props.rooms.every((room) => selectedRoomIds.has(room.id));
+            const someSelected = props.rooms.some((room) => selectedRoomIds.has(room.id));
+
+            return (
+              <HeaderStack>
+                <Box
+                  height={ROOMS_HEADER_CONTROL_HEIGHTS.select}
+                  display="flex"
+                  alignItems="center"
+                  justifyContent="center"
+                >
+                  <input
+                    type="checkbox"
+                    aria-label={t('admin.rooms.columns.roomId')}
+                    aria-checked={someSelected && !allSelected ? 'mixed' : allSelected}
+                    checked={allSelected}
+                    style={{
+                      width: 18,
+                      height: 18,
+                      cursor: 'pointer',
+                      transform: 'translateY(-5px)',
+                    }}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                    }}
+                    onKeyDown={(event) => {
+                      event.stopPropagation();
+                    }}
+                    onChange={(event) => {
+                      props.onSelectionChange(
+                        props.rooms.map((room) => room.id),
+                        event.currentTarget.checked,
+                      );
+                    }}
+                  />
+                </Box>
+              </HeaderStack>
+            );
+          },
+          cell: ({ row }) => (
+            <Box display="flex" alignItems="center" justifyContent="center" h="full">
+              <input
+                type="checkbox"
+                aria-label={`${t('admin.rooms.columns.roomId')}: ${row.original.id}`}
+                checked={selectedRoomIds.has(row.original.id)}
+                style={{ width: 18, height: 18, cursor: 'pointer' }}
+                onClick={(event) => {
+                  event.stopPropagation();
+                }}
+                onKeyDown={(event) => {
+                  event.stopPropagation();
+                }}
+                onChange={(event) => {
+                  props.onSelectionChange([row.original.id], event.currentTarget.checked);
+                }}
+              />
+            </Box>
+          ),
+          size: 48,
+          minSize: 48,
+          maxSize: 48,
+          enableResizing: false,
+        }),
         columnHelper.accessor('status', {
           header: () => (
             <SelectFilterHeader
@@ -225,7 +295,7 @@ export function RoomsTable(props: {
           ...ROOMS_COLUMN_SIZING.lastUpdatedAt,
         }),
       ]),
-    [props, t],
+    [props, selectedRoomIds, t],
   );
 
   const table = useTable({
@@ -298,7 +368,10 @@ export function RoomsTable(props: {
               _focusVisible={{ outline: '2px solid', outlineColor: 'fg.primary' }}
             >
               {row.getAllCells().map((cell) => (
-                <Table.Cell key={cell.id} verticalAlign="top">
+                <Table.Cell
+                  key={cell.id}
+                  verticalAlign={cell.column.id === 'selection' ? 'middle' : 'top'}
+                >
                   {flexRender(cell.column.columnDef.cell, cell.getContext())}
                 </Table.Cell>
               ))}

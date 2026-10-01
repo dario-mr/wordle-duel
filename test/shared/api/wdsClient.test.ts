@@ -64,6 +64,21 @@ describe('wdsClient', () => {
     expect(headers.get('Content-Type')).toBe('application/json');
   });
 
+  it('deleteRequest sends a JSON body and sets the method', async () => {
+    const client = await loadClient();
+    mocks.apiFetch.mockResolvedValueOnce(new Response(null, { status: 204 }));
+
+    await client.deleteRequest('/api/test', { body: JSON.stringify(['room-1']) });
+
+    const init = getApiFetchInitCall();
+    expect(init).toMatchObject({
+      method: 'DELETE',
+      body: '["room-1"]',
+    });
+    const headers = new Headers(init.headers);
+    expect(headers.get('Content-Type')).toBe('application/json');
+  });
+
   it('redirects once on a 401 without retrying the request', async () => {
     const client = await loadClient();
     mocks.apiFetch.mockResolvedValueOnce(new Response(null, { status: 401 }));

@@ -18,7 +18,7 @@ import { ErrorAlert } from '../../../shared/ui/ErrorAlert';
 import { RoomLanguageFlag } from '../../rooms/shared/RoomLanguageFlag';
 import { RoundTitle } from '../../rooms/shared/RoundTitle';
 import type { RoundPlayerStatus } from '../../rooms/types';
-import { useDeleteAdminRoomMutation } from './queries';
+import { useDeleteAdminRoomsMutation } from './queries';
 import type { AdminRoomDto, AdminRoomPlayerDto, AdminRoomRoundDto } from './types';
 
 export function RoomDetailsDrawer(props: { room: AdminRoomDto | null; onClose: () => void }) {
@@ -380,14 +380,14 @@ function StateValue({
 
 function DeleteRoomDialog(props: { room: AdminRoomDto; onDeleted: () => void }) {
   const { t } = useTranslation();
-  const deleteRoomMutation = useDeleteAdminRoomMutation();
+  const deleteRoomMutation = useDeleteAdminRoomsMutation();
 
   const handleDelete = () => {
     if (deleteRoomMutation.isPending) {
       return;
     }
 
-    deleteRoomMutation.mutate(props.room.id, {
+    deleteRoomMutation.mutate([props.room.id], {
       onSuccess: props.onDeleted,
     });
   };

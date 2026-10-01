@@ -209,6 +209,15 @@ export default {
         '10': '10',
       },
       wins: '{{count}} vittorie',
+      selection: {
+        deleteSelected: 'Elimina selezionate ({{count}})',
+        deleteTitle_one: 'Eliminare la stanza selezionata?',
+        deleteTitle_other: 'Eliminare le {{count}} stanze selezionate?',
+        deleteCancel: 'Annulla',
+        deleteConfirm_one: 'Elimina stanza',
+        deleteConfirm_other: 'Elimina stanze',
+        deleteFailedTitle: 'Impossibile eliminare le stanze',
+      },
       columns: {
         status: 'Stato',
         roomId: 'ID stanza',

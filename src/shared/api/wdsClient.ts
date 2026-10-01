@@ -25,7 +25,7 @@ export function postJson<TResponse>(
 
 export async function deleteRequest(
   url: string,
-  init?: Omit<RequestInit, 'body' | 'method'>,
+  init?: Omit<RequestInit, 'method'>,
 ): Promise<void> {
   await fetchAuthorized(url, { ...init, method: 'DELETE' });
 }

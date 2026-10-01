@@ -207,6 +207,15 @@ export default {
         '10': '10',
       },
       wins: '{{count}} wins',
+      selection: {
+        deleteSelected: 'Delete selected ({{count}})',
+        deleteTitle_one: 'Delete this selected room?',
+        deleteTitle_other: 'Delete these {{count}} selected rooms?',
+        deleteCancel: 'Cancel',
+        deleteConfirm_one: 'Delete room',
+        deleteConfirm_other: 'Delete rooms',
+        deleteFailedTitle: 'Could not delete rooms',
+      },
       columns: {
         status: 'Status',
         roomId: 'Room ID',

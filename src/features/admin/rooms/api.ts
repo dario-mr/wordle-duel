@@ -43,6 +43,6 @@ export function getAdminRooms(
   return getJson<AdminRoomsResponse>(withQuery(backendUrl('/admin/rooms'), queryEntries), init);
 }
 
-export function deleteAdminRoom(roomId: string): Promise<void> {
-  return deleteRequest(backendUrl(`/admin/rooms/${encodeURIComponent(roomId)}`));
+export function deleteAdminRooms(roomIds: string[]): Promise<void> {
+  return deleteRequest(backendUrl('/admin/rooms'), { body: JSON.stringify(roomIds) });
 }

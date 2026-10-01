@@ -4,7 +4,7 @@ import {
   useMutation,
   useQueryClient,
 } from '@tanstack/react-query';
-import { deleteAdminRoom, getAdminRooms } from './api';
+import { deleteAdminRooms, getAdminRooms } from './api';
 import type { AdminRoomsFilters } from './filters';
 
 const ADMIN_ROOMS_PAGE_SIZE = 50;
@@ -46,11 +46,11 @@ export function useAdminRoomsQuery(args: {
   });
 }
 
-export function useDeleteAdminRoomMutation() {
+export function useDeleteAdminRoomsMutation() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: deleteAdminRoom,
+    mutationFn: deleteAdminRooms,
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['adminRooms'] });
     },
