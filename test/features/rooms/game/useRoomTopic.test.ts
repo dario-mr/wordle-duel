@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useRoomTopic } from '../../../../src/features/rooms/game/useRoomTopic';
 
 const mocks = vi.hoisted(() => {
-  let lastConfig: Record<string, unknown> | undefined;
+  const clients: MockClient[] = [];
   let subscribeHandler: ((message: { body: string }) => void) | undefined;
 
   const invalidateQueries = vi.fn();
@@ -20,9 +20,8 @@ const mocks = vi.hoisted(() => {
     onConnect?: () => void;
     onStompError?: (frame: { headers: { message: string } }) => void;
 
-    constructor(config: Record<string, unknown>) {
-      lastConfig = { ...config, __client: this };
-      Object.assign(this, config);
+    constructor() {
+      clients.push(this);
     }
 
     subscribe(destination: string, handler: (message: { body: string }) => void) {
@@ -37,11 +36,11 @@ const mocks = vi.hoisted(() => {
 
   return {
     reset: () => {
-      lastConfig = undefined;
+      clients.length = 0;
       subscribeHandler = undefined;
     },
     MockClient,
-    getLastConfig: () => lastConfig,
+    getLastClient: () => clients.at(-1),
     getSubscribeHandler: () => subscribeHandler,
     invalidateQueries,
     subscribeMock,
@@ -94,7 +93,7 @@ describe('useRoomTopic', () => {
       useRoomTopic(undefined);
     });
 
-    expect(mocks.getLastConfig()).toBeUndefined();
+    expect(mocks.getLastClient()).toBeUndefined();
   });
 
   it('activates the stomp client and deactivates on unmount', async () => {
@@ -116,11 +115,8 @@ describe('useRoomTopic', () => {
       useRoomTopic('room-1');
     });
 
-    expect(mocks.getLastConfig()).not.toHaveProperty('beforeConnect');
-    expect(
-      (mocks.getLastConfig() as { __client: { connectHeaders: Record<string, string> } }).__client
-        .connectHeaders,
-    ).toEqual({});
+    expect(mocks.getLastClient()?.beforeConnect).toBeUndefined();
+    expect(mocks.getLastClient()?.connectHeaders).toEqual({});
   });
 
   it('subscribes and refreshes room data on every connection', () => {
@@ -128,9 +124,9 @@ describe('useRoomTopic', () => {
       useRoomTopic('room-1');
     });
 
-    const config = mocks.getLastConfig() as { onConnect?: () => void };
-    config.onConnect?.();
-    config.onConnect?.();
+    const client = mocks.getLastClient();
+    client?.onConnect?.();
+    client?.onConnect?.();
 
     expect(mocks.subscribeMock).toHaveBeenCalledTimes(2);
     expect(mocks.subscribeMock).toHaveBeenNthCalledWith(
@@ -169,7 +165,7 @@ describe('useRoomTopic', () => {
     renderHook(() => {
       useRoomTopic('room-1');
     });
-    (mocks.getLastConfig() as { onConnect: () => void }).onConnect();
+    mocks.getLastClient()?.onConnect?.();
     mocks.invalidateQueries.mockClear();
     mocks.getSubscribeHandler()?.({ body: JSON.stringify({ type }) });
     expect(mocks.invalidateQueries.mock.calls).toEqual(queryKeys.map((queryKey) => [{ queryKey }]));
@@ -179,7 +175,7 @@ describe('useRoomTopic', () => {
     renderHook(() => {
       useRoomTopic('room-1');
     });
-    (mocks.getLastConfig() as { onConnect: () => void }).onConnect();
+    mocks.getLastClient()?.onConnect?.();
     mocks.invalidateQueries.mockClear();
     mocks.getSubscribeHandler()?.({ body: 'not-json' });
     expect(mocks.invalidateQueries.mock.calls).toEqual([[{ queryKey: ['room', 'room-1'] }]]);
@@ -190,8 +186,8 @@ describe('useRoomTopic', () => {
       useRoomTopic('room-1');
     });
 
-    const config = mocks.getLastConfig() as { onConnect?: () => void };
-    config.onConnect?.();
+    const client = mocks.getLastClient();
+    client?.onConnect?.();
     mocks.invalidateQueries.mockClear();
     mocks.getSubscribeHandler()?.({
       body: JSON.stringify({ type: 'MATCH_RESTARTED', payload: { roomId: 'room-2' } }),
@@ -213,8 +209,8 @@ describe('useRoomTopic', () => {
       useRoomTopic('room-1', { onRoomMessageSent });
     });
 
-    const config = mocks.getLastConfig() as { onConnect?: () => void };
-    config.onConnect?.();
+    const client = mocks.getLastClient();
+    client?.onConnect?.();
     mocks.invalidateQueries.mockClear();
     mocks.getSubscribeHandler()?.({
       body: JSON.stringify({

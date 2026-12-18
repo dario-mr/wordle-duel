@@ -9,9 +9,7 @@ import {
   USERS_HEADER_LABEL_SLOT_HEIGHT,
 } from './usersTable.constants';
 
-const NOOP_SORT_CHANGE = (field: UsersSortField) => {
-  void field;
-};
+const NOOP_SORT_CHANGE: (field: UsersSortField) => void = () => undefined;
 
 function FilterInputPlaceholder() {
   return (

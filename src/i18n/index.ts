@@ -25,7 +25,7 @@ void i18n.use(initReactI18next).init({
   resources,
   lng: getPreferredUiLocale(),
   fallbackLng: 'en',
-  initImmediate: false,
+  initAsync: false,
   interpolation: {
     escapeValue: false,
   },

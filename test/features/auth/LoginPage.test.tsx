@@ -9,7 +9,7 @@ const mocks = vi.hoisted(() => ({
   navigate: vi.fn(),
   beginGoogleLogin: vi.fn(),
   getCurrentUser: vi.fn(),
-  authError: null as unknown,
+  authError: null as Error | null,
   refetchMe: vi.fn(),
   searchParams: new URLSearchParams(),
 }));

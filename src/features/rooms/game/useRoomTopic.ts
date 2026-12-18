@@ -19,51 +19,50 @@ export function useRoomTopic(
       return;
     }
 
-    const client = new Client({
-      brokerURL: getWsBrokerUrl(),
-      reconnectDelay: 2000,
-      onConnect: () => {
-        client.subscribe(`/topic/rooms/${roomId}`, (message: IMessage) => {
-          try {
-            const event = JSON.parse(message.body) as RoomEventDto;
-            if (event.type === 'ROOM_MESSAGE_SENT') {
-              if (isRoomMessagePayload(event.payload)) {
-                onRoomMessageSent?.(event.payload);
-              }
-              void queryClient.invalidateQueries({ queryKey: roomMessagesQueryKey(roomId) });
-              return;
+    const client = new Client();
+    client.brokerURL = getWsBrokerUrl();
+    client.reconnectDelay = 2000;
+    client.onConnect = () => {
+      client.subscribe(`/topic/rooms/${roomId}`, (message: IMessage) => {
+        try {
+          const event = JSON.parse(message.body) as RoomEventDto;
+          if (event.type === 'ROOM_MESSAGE_SENT') {
+            if (isRoomMessagePayload(event.payload)) {
+              onRoomMessageSent?.(event.payload);
             }
-            if (event.type === 'MATCH_RESTARTED') {
-              void Promise.all([
-                queryClient.invalidateQueries({ queryKey: roomQueryKey(roomId) }),
-                queryClient.invalidateQueries({ queryKey: ['myRooms'] }),
-                queryClient.invalidateQueries({ queryKey: roomMessagesQueryKey(roomId) }),
-              ]);
-              return;
-            }
-            if (event.type === 'MATCH_FINISHED') {
-              void Promise.all([
-                queryClient.invalidateQueries({ queryKey: roomQueryKey(roomId) }),
-                queryClient.invalidateQueries({ queryKey: ['myRooms'] }),
-              ]);
-              return;
-            }
-          } catch {
-            // ignore payload parsing for now
+            void queryClient.invalidateQueries({ queryKey: roomMessagesQueryKey(roomId) });
+            return;
           }
-          void queryClient.invalidateQueries({ queryKey: roomQueryKey(roomId) });
-        });
+          if (event.type === 'MATCH_RESTARTED') {
+            void Promise.all([
+              queryClient.invalidateQueries({ queryKey: roomQueryKey(roomId) }),
+              queryClient.invalidateQueries({ queryKey: ['myRooms'] }),
+              queryClient.invalidateQueries({ queryKey: roomMessagesQueryKey(roomId) }),
+            ]);
+            return;
+          }
+          if (event.type === 'MATCH_FINISHED') {
+            void Promise.all([
+              queryClient.invalidateQueries({ queryKey: roomQueryKey(roomId) }),
+              queryClient.invalidateQueries({ queryKey: ['myRooms'] }),
+            ]);
+            return;
+          }
+        } catch {
+          // ignore payload parsing for now
+        }
+        void queryClient.invalidateQueries({ queryKey: roomQueryKey(roomId) });
+      });
 
-        void Promise.all([
-          queryClient.invalidateQueries({ queryKey: roomQueryKey(roomId) }),
-          queryClient.invalidateQueries({ queryKey: roomMessagesQueryKey(roomId) }),
-          queryClient.invalidateQueries({ queryKey: ['myRooms'] }),
-        ]);
-      },
-      onStompError: (frame) => {
-        console.error('STOMP error:', frame.headers.message);
-      },
-    });
+      void Promise.all([
+        queryClient.invalidateQueries({ queryKey: roomQueryKey(roomId) }),
+        queryClient.invalidateQueries({ queryKey: roomMessagesQueryKey(roomId) }),
+        queryClient.invalidateQueries({ queryKey: ['myRooms'] }),
+      ]);
+    };
+    client.onStompError = (frame) => {
+      console.error('STOMP error:', frame.headers.message);
+    };
 
     client.activate();
 

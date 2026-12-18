@@ -31,12 +31,8 @@ interface MockIntersectionObserverEntry {
   isIntersecting: boolean;
 }
 
-const mocks = vi.hoisted(() => ({
-  navigate: vi.fn(),
-  getCurrentUser: vi.fn(),
-  authError: null as unknown,
-  refetchAuth: vi.fn(),
-  queryResult: {
+const mocks = vi.hoisted(() => {
+  const queryResult: MockUsersQueryResult = {
     data: { pages: [] },
     isLoading: false,
     isFetching: false,
@@ -44,19 +40,27 @@ const mocks = vi.hoisted(() => ({
     hasNextPage: false,
     fetchNextPage: vi.fn().mockResolvedValue(undefined),
     error: null,
-  } as MockUsersQueryResult,
-  lastQueryArgs: undefined as
-    | {
-        sort?: string;
-        filters?: Record<string, string>;
-        enabled: boolean;
-      }
-    | undefined,
-  observe: vi.fn(),
-  disconnect: vi.fn(),
-  intersectionCallback: undefined as
-    ((entries: MockIntersectionObserverEntry[]) => void) | undefined,
-}));
+  };
+
+  return {
+    navigate: vi.fn(),
+    getCurrentUser: vi.fn(),
+    authError: null as Error | null,
+    refetchAuth: vi.fn(),
+    queryResult,
+    lastQueryArgs: undefined as
+      | {
+          sort?: string;
+          filters?: Record<string, string>;
+          enabled: boolean;
+        }
+      | undefined,
+    observe: vi.fn(),
+    disconnect: vi.fn(),
+    intersectionCallback: undefined as
+      ((entries: MockIntersectionObserverEntry[]) => void) | undefined,
+  };
+});
 
 vi.mock('react-router-dom', () => ({
   useNavigate: () => mocks.navigate,

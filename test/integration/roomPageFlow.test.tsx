@@ -13,7 +13,7 @@ import { withMemoryRouter, Route } from '../testUtils/router';
 
 const mocks = vi.hoisted(() => ({
   getCurrentUser: vi.fn(),
-  authError: null as unknown,
+  authError: null as Error | null,
   refetchAuth: vi.fn(),
   getRoom: vi.fn(),
   requestRematch: vi.fn(),
