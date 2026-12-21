@@ -6,6 +6,9 @@ import { MyRoomsPage } from '../features/rooms/my-rooms/MyRoomsPage';
 import { NotFoundPage } from '../pages/NotFoundPage';
 import { RoomPage } from '../features/rooms/game/RoomPage';
 import { LegalPage } from '../pages/LegalPage';
+import { AdminPage } from '../features/admin/AdminPage';
+import { UsersPage } from '../features/admin/users/UsersPage';
+import { RoomsPage } from '../features/admin/rooms/RoomsPage';
 
 const basename =
   import.meta.env.BASE_URL === '/' ? '/' : import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -21,22 +24,16 @@ const router = createBrowserRouter(
         { path: 'my-rooms', element: <MyRoomsPage /> },
         {
           path: 'admin',
-          lazy: async () => ({
-            Component: (await import('../features/admin/AdminPage')).AdminPage,
-          }),
+          element: <AdminPage />,
         },
         {
           path: 'users',
-          lazy: async () => ({
-            Component: (await import('../features/admin/users/UsersPage')).UsersPage,
-          }),
+          element: <UsersPage />,
           handle: { layout: 'wide' },
         },
         {
           path: 'rooms',
-          lazy: async () => ({
-            Component: (await import('../features/admin/rooms/RoomsPage')).RoomsPage,
-          }),
+          element: <RoomsPage />,
           handle: { layout: 'wide' },
         },
         { path: 'legal', element: <LegalPage /> },
